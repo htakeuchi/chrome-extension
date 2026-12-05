@@ -1,68 +1,58 @@
-/* style.css */
+#tver-fullwidth-btn {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: right;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
-/* フルワイド表示時の全体設定 */
+html:has(body.tver-full-width-active),
 body.tver-full-width-active {
   overflow: hidden !important;
 }
 
-/* フルワイド表示時に他の要素を非表示 */
-body.tver-full-width-active>*:not(#tver-full-width-container):not(script):not(style):not(link):not(noscript) {
-  display: none !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
+body.tver-full-width-active #tver-fullwidth-btn {
+  visibility: hidden;
 }
 
-/* フルワイドコンテナのスタイル */
-#tver-full-width-container,
-.tver-full-width-mode {
-  /* 画面全体に固定 */
+body.tver-full-width-active .tver-full-width-mode {
   position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-
-  /* 最前面表示 */
+  inset: 0 !important;
   z-index: 2147483647 !important;
-  background-color: #000 !important;
-
-  /* Flexboxで中身（動画）を中央寄せ */
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-
-  /* 余白をリセット */
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
   margin: 0 !important;
   padding: 0 !important;
-  border: none !important;
+  background: #000 !important;
 }
 
-/* コンテナ内の動画プレーヤー */
-#tver-full-width-container>* {
+.tver-full-width-mode [class*="PlayerLayout_aspectRatioWrapper__"],
+.tver-full-width-mode [class*="MiniPlayerLayout_draggable__"],
+.tver-full-width-mode [class*="MiniPlayerLayout_player__"],
+.tver-full-width-mode [class*="MiniPlayerLayout_video__"],
+.tver-full-width-mode [class*="EpisodePlayer_container__"],
+.tver-full-width-mode [class*="EpisodePlayer_videoContainer__"],
+.tver-full-width-mode video,
+.tver-full-width-mode .video-js {
   width: 100% !important;
   height: 100% !important;
-  max-width: 100vw !important;
-  max-height: 100vh !important;
-  position: relative !important;
+  max-width: none !important;
+  max-height: none !important;
 }
 
-/* 動画自体のサイズ調整 */
-#tver-full-width-container video,
+.tver-full-width-mode [class*="PlayerLayout_aspectRatioWrapper__"] {
+  padding: 0 !important;
+}
+
 .tver-full-width-mode video {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 100vw !important;
-  max-height: 100vh !important;
   object-fit: contain !important;
-}
-
-/* プレーヤー内部の要素のサイズ調整 */
-#tver-full-width-container>*>*,
-.tver-full-width-mode>*>* {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 100vw !important;
-  max-height: 100vh !important;
 }
