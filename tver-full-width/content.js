@@ -3,11 +3,16 @@ const playerClass = 'tver-full-width-mode';
 const bodyClass = 'tver-full-width-active';
 const playerHostSelector = '[class*="PlayerLayout_host__"]';
 const episodePlayerSelector = '[class*="EpisodePlayer_container__"]';
-const titleSelector = '[class*="EpisodeSummary_title__"], [class*="EpisodeDescription_seriesTitle"]';
+const episodeSummarySelector = '[class*="EpisodeSummary_root__"]';
 
 let activePlayer = null;
 
 function findPlayer() {
+  if (location.pathname.startsWith('/episodes/')) {
+    const player = document.querySelector(episodePlayerSelector + ':has(video)');
+    return player?.closest(playerHostSelector) ?? player;
+  }
+
   for (const selector of [playerHostSelector, episodePlayerSelector, '.video-js']) {
     const player = document.querySelector(selector + ':has(video)');
     if (player) return player;
@@ -18,11 +23,28 @@ function findPlayer() {
 
 function syncButton() {
   if (activePlayer && !activePlayer.isConnected) deactivateFullWidth();
-  if (document.getElementById(buttonId)) return;
+
+  const isEpisode = location.pathname.startsWith('/episodes/');
+  const existingButton = document.getElementById(buttonId);
+  const summary = isEpisode ? document.querySelector(episodeSummarySelector) : null;
+  if (isEpisode && !summary) {
+    existingButton?.remove();
+    return;
+  }
+  if (existingButton && (!isEpisode || existingButton.parentElement === summary)) return;
 
   const player = findPlayer();
   if (!player) return;
 
+  const button = existingButton ?? createButton();
+  if (summary) {
+    summary.prepend(button);
+  } else {
+    player.after(button);
+  }
+}
+
+function createButton() {
   const button = document.createElement('button');
   button.id = buttonId;
   button.type = 'button';
@@ -32,12 +54,7 @@ function syncButton() {
     toggleFullWidth();
   });
 
-  const title = document.querySelector(titleSelector);
-  if (title) {
-    title.before(button);
-  } else {
-    player.after(button);
-  }
+  return button;
 }
 
 function deactivateFullWidth() {
@@ -65,7 +82,7 @@ new MutationObserver(syncButton).observe(document.body, { childList: true, subtr
 
 document.addEventListener('click', (event) => {
   if (activePlayer && !event.target.closest?.('#' + buttonId)) deactivateFullWidth();
-});
+}, true);
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && activePlayer) deactivateFullWidth();
